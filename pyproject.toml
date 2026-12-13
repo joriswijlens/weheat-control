@@ -1,6 +1,6 @@
 [project]
 name = "weheat-control"
-version = "0.1.2"
+version = "0.1.3"
 description = "Unofficial write access to Weheat heat pump settings (DHW scheduling, target temperature, heating curve)"
 readme = "README.md"
 requires-python = ">=3.10"
