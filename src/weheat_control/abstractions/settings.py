@@ -12,6 +12,12 @@ from ..models import InstallationSettingsDto
 from ..schedule import schedule_settings
 
 
+def _check(name: str, value, low: float, high: float) -> None:
+    """Reject values that cannot be meant (typos, Fahrenheit, NaN), not unwise ones."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
+        raise ValueError(f"{name} {value!r} is not plausible, expected {low}-{high}")
+
+
 class HeatPumpSettings:
     """Read and write the settings of one heat pump.
 
@@ -60,6 +66,7 @@ class HeatPumpSettings:
     async def async_set_dhw_target_temperature(self, access_token: str,
                                                temperature: int) -> None:
         """Standing hot water target, in degrees Celsius."""
+        _check("DHW target", temperature, 30, 70)
         await self.async_set_settings(
             access_token, {"DhwTargetTemperature": temperature})
 
@@ -73,6 +80,8 @@ class HeatPumpSettings:
         legionella cycle escalates and eventually faults if it cannot reach
         temperature, which stops hot water until an installer clears it.
         """
+        if safety_temperature is not None:
+            _check("DHW safety temperature", safety_temperature, 30, 70)
         await self.async_set_settings(
             access_token,
             schedule_settings(per_day, enabled=enabled,
@@ -84,6 +93,10 @@ class HeatPumpSettings:
         """Space heating curve: outdoor temperatures to flow temperatures."""
         if len(outdoor) != len(flow):
             raise ValueError("outdoor and flow must have the same length")
+        for temperature in outdoor:
+            _check("heating curve outdoor", temperature, -30, 30)
+        for temperature in flow:
+            _check("heating curve flow", temperature, 15, 65)
         await self.async_set_settings(
             access_token, {"HeatingCurveX": outdoor, "HeatingCurveY": flow})
 
