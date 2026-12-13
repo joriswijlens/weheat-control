@@ -41,7 +41,8 @@ endpoints, this package gets a deprecation notice and a pointer to theirs.
 
 ## Disclaimer
 
-**Not supported by Weheat. Can break at any moment.** It uses undocumented
+**Not affiliated with or supported by Weheat. Use at your own risk. Can break
+at any moment.** It uses undocumented
 endpoints observed in the portal's own traffic, with your own account and your
 own credentials. Endpoints, field names and casing can change without notice.
 A daily contract check (`.github/workflows/contract.yml`) runs against the live
